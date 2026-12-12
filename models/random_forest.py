@@ -1,4 +1,4 @@
-from decision_tree import Decision_Tree
+from models.decision_tree import Decision_Tree
 from utils import bootstrap, cross_validate, plot
 import numpy as np
 import pandas as pd
