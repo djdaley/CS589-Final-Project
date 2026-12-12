@@ -35,8 +35,7 @@ class RandomForest:
 
 
 # # Evaluate values of ntree on forest
-def eval_forest(data, data_title):
-    ntree_arr = [1, 5, 10, 20, 30, 40, 50]
+def eval_forest(data, data_title, ntree_arr=[1, 5, 10, 20, 30, 40, 50]):
     res = []
     for n in ntree_arr:
         res.append(cross_validate(data, k=5, model=RandomForest(ntree=n, p=0.5, minimum_size_for_split=14)))
