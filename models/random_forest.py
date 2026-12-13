@@ -27,7 +27,7 @@ class RandomForest:
     def __predict_one__(self, x): # Similar to plurality class method of decision_tree
         # print('x:', x)
         classes, vote_counts = np.unique(np.array([t.__predict_one__(x) for t in self.trees]), return_counts=True)
-        return str(classes[np.argmax(vote_counts)])
+        return np.float16(classes[np.argmax(vote_counts)])
 
     def predict(self, X):
         # print('X: ', X)
@@ -35,10 +35,10 @@ class RandomForest:
 
 
 # # Evaluate values of ntree on forest
-def eval_forest(data, data_title, ntree_arr=[1, 5, 10, 20, 30, 40, 50]):
+def eval_forest(data, data_title, ntree_arr=[1, 5, 10, 20, 30, 40, 50], min_split_size=14, p=0.5, k=10):
     res = []
     for n in ntree_arr:
-        res.append(cross_validate(data, k=5, model=RandomForest(ntree=n, p=0.5, minimum_size_for_split=14)))
+        res.append(cross_validate(data, k=k, model=RandomForest(ntree=n, minimum_size_for_split=min_split_size, p=p)))
     res = pd.DataFrame(res, columns=['accuracy', 'precision', 'recall', 'f1'])
 
     plot(ntree_arr, res, f'Performance Metrics for Values of Ntree, {data_title}')

@@ -164,18 +164,18 @@ class Decision_Tree:
 
     def __predict_one__(self, x):
         leaf = None
+        ret = None
         if self.decision is not None:
-            return self.decision
+            ret = self.decision
         elif self.node is None: # No prediction
-            return self.__plurality_class__()[0]
+            ret = self.__plurality_class__()[0]
         elif self.node.threshold is not None: # numeric
             leaf = self.leaves['lt'] if x[self.node.feature] <= self.node.threshold else self.leaves['gt']
         elif x[self.node.feature] in self.leaves: # categorical
             leaf = self.leaves[x[self.node.feature]]
-        if leaf:
+        if leaf is not None:
             return leaf.__predict_one__(x)
-        else: # 'empty' dataset... no leaf for observed class
-            return self.__plurality_class__()[0]
+        return np.float16(self.__plurality_class__()[0] if ret is None else ret)
 
     def predict(self, X):
         try:
@@ -196,10 +196,11 @@ class Decision_Tree:
         return np.array(predict_arr)
 
 # # # Evaluate values of minimum_size_for_split on tree
-def eval_tree(data, data_title, e_arr):
+def eval_tree(data, data_title, min_split_size_arr, p=0.5, k=10):
     res = []
-    for e in e_arr:
-        res.append(cross_validate(data, Decision_Tree(minimum_size_for_split=e, p=0.5)))
+    for min_split_size in min_split_size_arr:
+        print(data.iloc[:,-1].dtype)
+        res.append(cross_validate(data, Decision_Tree(minimum_size_for_split=min_split_size, p=p), k=k, norm=False))
     res = pd.DataFrame(res, columns=['accuracy', 'precision', 'recall', 'f1'])
-    plot(e_arr, res, f'Performance Metrics for Values of min_size_split, {data_title}')
+    plot(min_split_size_arr, res, f'Performance Metrics for Values of min_size_split, {data_title}')
     
