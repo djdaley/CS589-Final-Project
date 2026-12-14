@@ -40,8 +40,8 @@ def eval_forest(data, data_title, ntree_arr=[1, 5, 10, 20, 30, 40, 50], min_spli
     for n in ntree_arr:
         print(f'Running ntree={n}...')
         res.append(cross_validate(data, model=RandomForest(
-            ntree=n, selection_method=selection_method,
-            minimum_size_for_split=minimum_size_for_split,
+            ntree=n,
+            minimum_size_for_split=min_split_size,
             p=p,
         ), k=10, norm=False))
     res = pd.DataFrame(res, columns=['accuracy', 'precision', 'recall', 'f1'])
