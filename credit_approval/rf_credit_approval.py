@@ -3,9 +3,7 @@ from random_forest import RandomForest, eval_forest
 from utils import cross_validate
 import matplotlib.pyplot as plt
 
-dataset = pd.read_csv('datasets/credit_approval.csv')
-
-def test_configs():
+def test_configs(dataset):
     configs = [
         {'ntree': 5, 'minimum_size_for_split': 2, 'p': 0.5, 'selection_method': 'information gain'},
         {'ntree': 10, 'minimum_size_for_split': 2, 'p': 0.5, 'selection_method': 'information gain'},
@@ -22,10 +20,12 @@ def test_configs():
 
     rf_table = pd.DataFrame(results)
     print(rf_table.to_string(index=False))
+    return rf_table
 
-def generate_graphs():
+def generate_graphs(dataset, dataset_name):
     ntree_arr = [1, 5, 10, 20, 30, 40, 50]
-    res = eval_forest(dataset, 'Credit Approval', ntree_arr=ntree_arr)
+    res = eval_forest(dataset, dataset_name, ntree_arr=ntree_arr)
+    prefix = dataset_name.lower().replace(' ', '_')
 
     metrics = [
         ('accuracy', 'Accuracy'),
@@ -37,12 +37,11 @@ def generate_graphs():
     for col, label in metrics:
         plt.figure(figsize=(6, 4.5))
         plt.plot(ntree_arr, res[col], marker='o')
-        plt.title(f'Credit Approval Dataset: {label} vs ntree')
+        plt.title(f'{dataset_name} Dataset: {label} vs ntree')
         plt.xlabel('Number of trees (ntree)')
         plt.ylabel(label)
         plt.xticks(ntree_arr)
         plt.grid(True, linestyle='--', alpha=0.5)
         plt.tight_layout()
-        plt.show()
-        plt.savefig(f'credit_{col}_vs_ntree.png', dpi=300)
+        plt.savefig(f'{prefix}_{col}_vs_ntree.png', dpi=300)
         plt.close()
