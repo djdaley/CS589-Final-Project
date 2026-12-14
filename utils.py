@@ -30,10 +30,11 @@ def normalize(train, test):
 
 # model must have a clone method (create new model with same hyperparameters)
 # Parameters changed from HW3 implementation to take X, Y arrays rather than a df
-def cross_validate(df, model, k=5, norm=True):
+def cross_validate(df, model, k=5, norm=True, aggregate=True):
     folds = stratified_folds(df, k)
     actual = []
     pred = []
+    results = []
     for i in range(k):
         train = pd.concat(folds[j] for j in range(k) if j!=i).reset_index(drop=True)
         test = folds[i].reset_index(drop=True)
@@ -43,8 +44,53 @@ def cross_validate(df, model, k=5, norm=True):
 
         model_i = model.clone().fit(train.iloc[:,:-1], train.iloc[:,-1])
 
-        pred.append(model_i.predict(test.iloc[:,:-1]))
-        actual.append(test.iloc[:,-1])
+        pred_i = model_i.predict(test.iloc[:,:-1])
+        actual_i = test.iloc[:,-1]
+
+        if aggregate:
+            pred.append(pred_i)
+            actual.append(actual_i)
+            
+        else:
+            # Label is 0, 1
+            TP = ((actual_i == 1) & (pred_i >= 0.5)).sum()
+            FN = ((actual_i == 1) & (pred_i < 0.5)).sum()
+            FP = ((actual_i == 0) & (pred_i >= 0.5)).sum()
+            TN = ((actual_i == 0) & (pred_i < 0.5)).sum()
+
+            AP = (actual_i == 1).sum()
+            AN = (actual_i == 0).sum()
+
+            # TPR = TP/AP
+            # FNR = FN/AP
+            # TNR = TN/AN
+            # FPR = FP/AN
+
+            # Return accuracy, precision, recall, and F1
+            accuracy = (TP + TN) / (AP + AN)
+            precision = TP/(TP + FP)
+            recall = TP/AP
+            f1 = 2*precision*recall/(precision + recall)
+            results.append({
+                'accuracy': accuracy,
+                'precision': precision,
+                'recall': recall,
+                'f1': f1
+            })
+
+    if not aggregate:
+        results = pd.DataFrame(results)
+        # return results
+        return {
+            'accuracy_mean': results['accuracy'].mean(),
+            'accuracy_std': results['accuracy'].std(),
+            # 'accuracy_mean': results['accuracy'].mean(),
+            # 'accuracy_std': results['accuracy'].std(),
+            # 'accuracy_mean': results['accuracy'].mean(),
+            # 'accuracy_std': results['accuracy'].std(),
+            'f1_mean': results['f1'].mean(),
+            'f1_std': results['f1'].std()
+        }
 
     actual = np.concatenate(actual)
     pred = np.concatenate(pred)
