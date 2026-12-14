@@ -38,7 +38,12 @@ class RandomForest:
 def eval_forest(data, data_title, ntree_arr=[1, 5, 10, 20, 30, 40, 50], min_split_size=14, p=0.5, k=10):
     res = []
     for n in ntree_arr:
-        res.append(cross_validate(data, k=k, model=RandomForest(ntree=n, minimum_size_for_split=min_split_size, p=p)))
+        print(f'Running ntree={n}...')
+        res.append(cross_validate(data, model=RandomForest(
+            ntree=n, selection_method=selection_method,
+            minimum_size_for_split=minimum_size_for_split,
+            p=p,
+        ), k=10, norm=False))
     res = pd.DataFrame(res, columns=['accuracy', 'precision', 'recall', 'f1'])
 
     plot(ntree_arr, res, f'Performance Metrics for Values of Ntree, {data_title}')

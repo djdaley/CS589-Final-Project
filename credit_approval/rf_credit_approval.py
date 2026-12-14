@@ -14,7 +14,8 @@ def test_configs(dataset):
     ]
 
     results = []
-    for config in configs:
+    for index, config in configs:
+        print(f"[{index}/{len(configs)}] Running {config}...", flush=True)
         accuracy, precision, recall, f1 = cross_validate(dataset, model=RandomForest(**config), k=10, norm=False)
         results.append({**config, 'accuracy': round(accuracy, 4), 'f1': round(f1, 4)})
 
