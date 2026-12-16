@@ -52,33 +52,34 @@ def eval_knn(data, data_title, k_arr, cross_val_k):
         res.append(res_k)
     res = pd.DataFrame(res)
 
-    plt.errorbar(x=res['K'], 
-                y=res['accuracy_mean'], 
+    _, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
+
+    ax1.errorbar(x=res['K'],
+                y=res['accuracy_mean'],
                 yerr=res['accuracy_std'],
-                fmt='-o',         # Line style '-' and marker 'o'
-                color='black',     # Color of the line and markers
-                ecolor='black',     # Color of the error bars
-                elinewidth=1.5,   # Thickness of the error bars
-                capsize=3,        # Length of the error bar caps
-                
-        )
-    
-    plt.title('KNN Accuracy over Testing Data')
-    plt.xlabel('Value of k')
-    plt.ylabel('Performance')
-    plt.show()
-    
-    plt.errorbar(x=res['K'], 
-                y=res['f1_mean'], 
+                fmt='-o',
+                color='black',
+                ecolor='black',
+                elinewidth=1.5,
+                capsize=3)
+
+    ax1.set_title('KNN Accuracy over Testing Data')
+    ax1.set_xlabel('Value of k')
+    ax1.set_ylabel('Performance')
+
+    ax2.errorbar(x=res['K'],
+                y=res['f1_mean'],
                 yerr=res['f1_std'],
-                fmt='-o',         # Line style '-' and marker 'o'
-                color='black',     # Color of the line and markers
-                ecolor='black',     # Color of the error bars
-                elinewidth=1.5,   # Thickness of the error bars
-                capsize=3,        # Length of the error bar caps
-                
-        )
-    plt.title('KNN F1 over Testing Data')
-    plt.xlabel('Value of k')
-    plt.ylabel('Performance')
+                fmt='-o',
+                color='black',
+                ecolor='black',
+                elinewidth=1.5,
+                capsize=3)
+
+    ax2.set_title('KNN F1 over Testing Data')
+    ax2.set_xlabel('Value of k')
+    ax2.set_ylabel('Performance')
+
+    plt.tight_layout()
     plt.show()
+    return res
